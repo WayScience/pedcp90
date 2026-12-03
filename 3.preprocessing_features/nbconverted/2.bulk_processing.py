@@ -12,8 +12,7 @@ import pathlib
 import pprint
 
 import pandas as pd
-
-from pycytominer import aggregate, annotate, normalize, feature_select
+from pycytominer import aggregate, annotate, feature_select, normalize
 from pycytominer.cyto_utils import output
 
 
@@ -77,20 +76,20 @@ plate_info_dictionary = {
                 pathlib.Path(
                     list(
                         platemap_dir.rglob(
-                            f"{barcode_platemap.loc[barcode_platemap['barcode'] == name, 'platemap_file'].values[0]}.csv"
+                            f"{barcode_platemap.loc[barcode_platemap['Assay_Plate_Barcode'] == name, 'Plate_Map_Name'].values[0]}.csv"
                         )
                     )[0]
                 ).resolve(strict=True)
             )
-            if name in barcode_platemap["barcode"].values
+            if name in barcode_platemap["Assay_Plate_Barcode"].values
             else None
         ),
         # Get the time_point based on the barcode match
         "time_point": (
             barcode_platemap.loc[
-                barcode_platemap["barcode"] == name, "time_point"
+                barcode_platemap["Assay_Plate_Barcode"] == name, "time_point"
             ].values[0]
-            if name in barcode_platemap["barcode"].values
+            if name in barcode_platemap["Assay_Plate_Barcode"].values
             else None
         ),
     }
@@ -191,3 +190,4 @@ test_df = pd.read_parquet(output_feature_select_file)
 
 print(test_df.shape)
 test_df.head(2)
+
