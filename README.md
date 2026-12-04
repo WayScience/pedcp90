@@ -73,6 +73,11 @@ Below is an example of how to install via the terminal.
 mamba env create -f ...
 ```
 
+## Cell Painting Gallery deposit
+
+The pilot data (images, illumination correction functions, profiles, platemaps, and LoadData CSVs) is deposited to the [Cell Painting Gallery](https://broadinstitute.github.io/cellpainting-gallery/) as `cpg0041-pccma`.
+The [`cpg-pilot-data-organizer`](./.claude/skills/cpg-pilot-data-organizer/SKILL.md) skill documents the deposited layout and contains the scripts that build and validate it.
+
 ## Citations
 
 If you use or reference this work in your own projects, please cite us.

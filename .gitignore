@@ -32,5 +32,5 @@ FOV_example_output.cppipe
 # Ignore mac-specific files
 .DS_Store
 
-# Ignore skill related files
-.run*
+# Ignore local-only notes and outputs from the CPG deposit skill
+.claude/skills/cpg-pilot-data-organizer/scratch/
