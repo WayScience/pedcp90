@@ -1,6 +1,6 @@
 # Cell Painting Gallery structure (general rules)
 
-Sources: [data_structure](https://broadinstitute.github.io/cellpainting-gallery/data_structure.html),
+Sources: [data structure](https://broadinstitute.github.io/cellpainting-gallery/data_structure.html),
 [contributing](https://broadinstitute.github.io/cellpainting-gallery/contributing_to_cpg.html),
 [uploading](https://broadinstitute.github.io/cellpainting-gallery/uploading_to_cpg.html).
 
@@ -10,7 +10,7 @@ Sources: [data_structure](https://broadinstitute.github.io/cellpainting-gallery/
 cellpainting-gallery/<project>/<source>/
 ├── images/<batch>/
 │   ├── illum/<plate>/<plate>_Illum<Channel>.npy
-│   └── images/<full-plate-name>/...          # raw microscope output, untouched
+│   └── images/<full-plate-name>/...          # raw microscope output, unchanged
 ├── workspace/
 │   ├── analysis/<batch>/<plate>/analysis/<plate>-<well>-<site>/   # CellProfiler CSVs, outlines
 │   ├── backend/<batch>/<plate>/<plate>.sqlite, <plate>.csv
@@ -22,31 +22,19 @@ cellpainting-gallery/<project>/<source>/
 
 ## Naming rules
 
-- `project`: lowercase letters, digits, `_`, `-` (e.g. `cpg0041-pccma`). `source`: the
-  contributing institution, required even for a single source.
-- Folder names: no whitespace, no special characters other than `_` and `-`.
-- `batch` is one flat folder (a `YYYY_MM_DD_` prefix is conventional, not required). **No double
-  nesting**: concatenate levels (`Round2_Plate3`), never nest them (`Round2/Plate3`).
-- `full-plate-name` is the acquisition folder name; `plate` is a short unique form whose
-  relationship is obvious (`BR00117035__2021-05-02T16_02_51-Measurement1` -> `BR00117035`).
-  `plate` is the name used everywhere in `workspace/`.
+- A project name uses lowercase letters, digits, `_`, and `-`, for example `cpg0041-pccma`. The source is the institution that gives the data. A source folder is necessary even when there is only one source.
+- Folder names have no spaces. The only special characters are `_` and `-`.
+- A batch is one folder with no subfolders for other levels. Join the levels in one name, such as `Round2_Plate3`. Do not put one level inside another, such as `Round2/Plate3`. A `YYYY_MM_DD_` prefix is usual but not necessary.
+- The full plate name is the name of the acquisition folder. The plate name is a short, unique form of it, for example `BR00117035__2021-05-02T16_02_51-Measurement1` becomes `BR00117035`. The relation between the two names must be clear. All folders in `workspace/` use the plate name.
 
-## Required content
+## Necessary content
 
-- Minimum deposit: images, unblinded metadata, and load_data CSVs. `analysis/`, `backend/` and
-  `profiles/` are optional.
-- Exactly one load_data CSV and one metadata entry per plate (duplication across batches is
-  allowed).
-- load_data CSVs: `URL_<Channel>` columns holding full `s3://cellpainting-gallery/...` paths
-  (the production bucket, even though data is first uploaded to staging), plus `Metadata_Plate`,
-  `Metadata_Well`, `Metadata_Site`. The real deposit cpg0037-oasis keeps local-path versions in a
-  separate sibling folder (`load_data_csv_orig/`) and never mixes URL and path columns in one file.
-- `barcode_platemap.csv`: comma-separated, `Assay_Plate_Barcode` (= `plate`) and
-  `Plate_Map_Name`. `platemap/<Plate_Map_Name>.txt`: tab-separated, at least `plate_map_name`
-  and `well_position`.
+- A deposit must have images, metadata that is not blinded, and load_data CSVs. The `analysis/`, `backend/`, and `profiles/` folders are optional.
+- Each plate must have one load_data CSV and one metadata entry. The same files can be in more than one batch.
+- A load_data CSV has `URL_<Channel>` columns with full `s3://cellpainting-gallery/...` paths. These paths point to the production bucket, although the first upload goes to staging. The CSV also has `Metadata_Plate`, `Metadata_Well`, and `Metadata_Site`.
+- The deposit cpg0037-oasis keeps the local-path versions in a separate folder, `load_data_csv_orig/`. It never puts URL columns and path columns in the same file.
+- `barcode_platemap.csv` is comma-separated, with `Assay_Plate_Barcode` (the plate name) and `Plate_Map_Name`. Each `platemap/<Plate_Map_Name>.txt` file is tab-separated, with at least `plate_map_name` and `well_position`.
 
 ## Process
 
-Upload to `s3://staging-cellpainting-gallery/<project>/` with per-prefix credentials from the
-maintainers. They review manually and then move the data to the public bucket. After the data is
-public, open a PR adding the dataset to the cellpainting-gallery README.
+The user uploads the data to `s3://staging-cellpainting-gallery/<project>/`. The maintainers give credentials for each project prefix. They review the data and then move it to the public bucket. When the data is public, open a pull request that adds the dataset to the cellpainting-gallery README.
