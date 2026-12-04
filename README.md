@@ -120,6 +120,11 @@ The other environments are in the [environments](./environments/) folder, with a
 mamba env create -f cellprofiler_env.yml
 ```
 
+## Cell Painting Gallery deposit
+
+The pilot data (images, illumination correction functions, profiles, platemaps, and LoadData CSVs) is deposited to the [Cell Painting Gallery](https://broadinstitute.github.io/cellpainting-gallery/) as `cpg0041-pccma`.
+The [`cpg-pilot-data-organizer`](./.agents/skills/cpg-pilot-data-organizer/SKILL.md) skill documents the deposited layout and contains the scripts that build and validate it.
+
 ## Citations
 
 If you use or reference this work in your own projects, please cite us.
