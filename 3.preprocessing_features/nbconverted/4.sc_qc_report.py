@@ -72,20 +72,20 @@ plate_info_dictionary = {
                 pathlib.Path(
                     list(
                         platemap_dir.rglob(
-                            f"{barcode_platemap.loc[barcode_platemap['barcode'] == name, 'platemap_file'].values[0]}.csv"
+                            f"{barcode_platemap.loc[barcode_platemap['Assay_Plate_Barcode'] == name, 'Plate_Map_Name'].values[0]}.csv"
                         )
                     )[0]
                 ).resolve(strict=True)
             )
-            if name in barcode_platemap["barcode"].values
+            if name in barcode_platemap["Assay_Plate_Barcode"].values
             else None
         ),
         # Get the time_point based on the barcode match
         "time_point": (
             barcode_platemap.loc[
-                barcode_platemap["barcode"] == name, "time_point"
+                barcode_platemap["Assay_Plate_Barcode"] == name, "time_point"
             ].values[0]
-            if name in barcode_platemap["barcode"].values
+            if name in barcode_platemap["Assay_Plate_Barcode"].values
             else None
         ),
     }
@@ -183,4 +183,3 @@ filter_qc_report_df = qc_report_df[qc_report_df["Metadata_cell_line"] == "U2-OS"
 # Display filtered QC report info
 print(filter_qc_report_df.shape)
 filter_qc_report_df
-

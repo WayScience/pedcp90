@@ -78,20 +78,20 @@ plate_info_dictionary = {
                 pathlib.Path(
                     list(
                         platemap_dir.rglob(
-                            f"{barcode_platemap.loc[barcode_platemap['barcode'] == name, 'platemap_file'].values[0]}.csv"
+                            f"{barcode_platemap.loc[barcode_platemap['Assay_Plate_Barcode'] == name, 'Plate_Map_Name'].values[0]}.csv"
                         )
                     )[0]
                 ).resolve(strict=True)
             )
-            if name in barcode_platemap["barcode"].values
+            if name in barcode_platemap["Assay_Plate_Barcode"].values
             else None
         ),
         # Get the time_point based on the barcode match
         "time_point": (
             barcode_platemap.loc[
-                barcode_platemap["barcode"] == name, "time_point"
+                barcode_platemap["Assay_Plate_Barcode"] == name, "time_point"
             ].values[0]
-            if name in barcode_platemap["barcode"].values
+            if name in barcode_platemap["Assay_Plate_Barcode"].values
             else None
         ),
     }
@@ -128,7 +128,13 @@ for plate, info in plate_info_dictionary.items():
 
     # Load in profile and platemap
     profile_df = pd.read_parquet(info["profile_path"])
-    platemap_df = pd.read_csv(info["platemap_path"])
+    # Load platemap and drop media-only wells (never run through CellProfiler),
+    # then specify dtypes to match previous runs
+    platemap_df = (
+        pd.read_csv(info["platemap_path"])
+        .query("cell_line != 'media_didnotprocess'")
+        .astype({"seeding_density": "int64", "condition": str})
+    )
 
     print("Performing annotation for", plate, "...")
     # Step 1: Annotation
@@ -184,7 +190,7 @@ for plate, info in plate_info_dictionary.items():
     print(f"Preprocessing features completed for {plate}!")
 
 
-# In[5]:
+# In[ ]:
 
 
 # Check output file
@@ -192,4 +198,3 @@ test_df = pd.read_parquet(output_feature_select_file)
 
 print(test_df.shape)
 test_df.head(2)
-

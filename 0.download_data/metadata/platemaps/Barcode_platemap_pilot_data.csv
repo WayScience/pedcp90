@@ -1,4 +1,4 @@
-barcode,time_point,platemap_file
+Assay_Plate_Barcode,time_point,Plate_Map_Name
 BR00143976,24,Assay_Plate1_platemap
 BR00143977,24,Assay_Plate2_platemap
 BR00143978,48,Assay_Plate1_platemap
