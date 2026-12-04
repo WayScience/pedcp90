@@ -36,4 +36,4 @@ FOV_example_output.cppipe
 .venv/
 
 # Ignore local-only notes and outputs from the CPG deposit skill
-.claude/skills/cpg-pilot-data-organizer/scratch/
+.agents/skills/cpg-pilot-data-organizer/scratch/
