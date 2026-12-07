@@ -37,3 +37,6 @@ FOV_example_output.cppipe
 
 # Ignore local-only notes and outputs from the CPG deposit skill
 .agents/skills/cpg-pilot-data-organizer/scratch/
+
+# Ignore local environment files that can hold secrets
+.env

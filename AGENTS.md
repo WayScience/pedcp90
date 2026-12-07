@@ -1,11 +1,14 @@
 # AGENTS.md
 
-This repository processes Cell Painting images of pediatric cancer cell lines. It makes single-cell and well-level morphology profiles from the pilot dataset.
+This repository processes Cell Painting images of pediatric cancer cell lines.
+It makes single-cell and well-level morphology profiles from the pilot dataset.
 For the assay, data, and environments, read [README.md](README.md).
+For scientific context and how to cite this work, read [CITATION.cff](CITATION.cff): it has the abstract, authors, software DOI, and the preprint that reports PedCP90.
 
 ## Modules
 
-The numbered folders run in order. Each folder has a README.
+The numbered folders run in order.
+Each folder has a README.
 
 | Folder | Purpose |
 | --- | --- |
@@ -19,7 +22,8 @@ Large outputs (images, SQLite files, single-cell parquet files) are local only, 
 
 ## Skills
 
-Skills are task instructions for agents. They are in `.agents/skills/<skill name>/SKILL.md`.
+Skills are task instructions for agents.
+They are in `.agents/skills/<skill name>/SKILL.md`.
 
 | Skill | Use it for |
 | --- | --- |

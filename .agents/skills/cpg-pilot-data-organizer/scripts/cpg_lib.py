@@ -66,24 +66,59 @@ class Manifest:
         return dict(sorted(mapping.items()))
 
 
+MANIFEST_KEYS = {"project_id", "source_id", "batches"}
+BATCH_KEYS = {"batch_name", "plates"}
+PLATE_KEYS = {"raw_source"}
+PLATE_OPTIONAL_KEYS = {"full_plate_name", "plate_name"}
+
+
+def _check_keys(entry: object, required: set[str], optional: set[str], where: str) -> None:
+    """Raise if `entry` is not a mapping, misses a required key, or has an unknown (e.g. misspelled) key."""
+    if not isinstance(entry, dict):
+        raise ValueError(f"{where}: expected a mapping, got {type(entry).__name__}")
+    if missing := required - entry.keys():
+        raise ValueError(f"{where}: missing key(s) {sorted(missing)}")
+    if unknown := entry.keys() - required - optional:
+        raise ValueError(f"{where}: unknown key(s) {sorted(unknown)}; allowed: {sorted(required | optional)}")
+
+
 def load_manifest(path: Path) -> Manifest:
-    """Parse a manifest (YAML or JSON). See assets/manifest_round*.yaml for the schema."""
+    """Parse and check a manifest (YAML or JSON). See assets/manifest_round*.yaml for the schema."""
     text = Path(path).read_text()
     data = yaml.safe_load(text) if Path(path).suffix in (".yaml", ".yml") else json.loads(text)
+    _check_keys(data, MANIFEST_KEYS, set(), str(path))
 
     project_id = data["project_id"].lower()
     if not re.fullmatch(r"[a-z0-9_-]+", project_id):
         raise ValueError(f"Invalid project_id {data['project_id']!r}")
+    if not data["batches"]:
+        raise ValueError(f"{path}: 'batches' is empty")
 
     plates = []
-    for batch in data["batches"]:
+    seen: dict[tuple[str, str], Path] = {}
+    for i, batch in enumerate(data["batches"]):
+        _check_keys(batch, BATCH_KEYS, set(), f"{path}: batches[{i}]")
         batch_name = sanitize_name(batch["batch_name"])
-        for entry in batch["plates"]:
+        if not batch["plates"]:
+            raise ValueError(f"{path}: batch {batch_name} has no plates")
+        for j, entry in enumerate(batch["plates"]):
+            _check_keys(entry, PLATE_KEYS, PLATE_OPTIONAL_KEYS, f"{path}: {batch_name} plates[{j}]")
             raw_source = Path(entry["raw_source"])
             full_plate_name = sanitize_name(entry.get("full_plate_name") or raw_source.name)
             plate_name = entry.get("plate_name") or derive_plate_name(full_plate_name)
+            # Two entries with the same name (a repeated raw_source, or names that differ only by
+            # spaces) would land in one folder.
+            if (key := (batch_name, full_plate_name)) in seen:
+                raise ValueError(
+                    f"{path}: {batch_name}/{full_plate_name} comes from more than one entry "
+                    f"({seen[key]} and {raw_source})"
+                )
+            seen[key] = raw_source
             plates.append(Plate(batch_name, raw_source, full_plate_name, plate_name))
-    return Manifest(project_id, sanitize_name(data["source_id"]), plates)
+
+    manifest = Manifest(project_id, sanitize_name(data["source_id"]), plates)
+    manifest.plate_batches()  # raises if a plate is split across batches
+    return manifest
 
 
 def place_file(src: Path, dst: Path, hardlink: bool) -> str:
